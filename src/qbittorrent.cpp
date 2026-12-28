@@ -274,7 +274,7 @@ bool QBittorrentClient::login(std::string& error) {
     if (!request(L"POST", L"/api/v2/auth/login", body, false, response, error)) return false;
 
     if (response.rfind("Ok.", 0) != 0) {
-        error = "qBittorrent rejected the credentials";
+        error = "qBittorrent rejected the credentials (reply: '" + response.substr(0, 40) + "')";
         return false;
     }
     if (cookie_.empty()) {
