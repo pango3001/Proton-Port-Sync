@@ -26,6 +26,16 @@ target_compile_definitions(proton-port-sync PRIVATE
 
 target_link_libraries(proton-port-sync PRIVATE ws2_32 winhttp)
 
+# Keep a local config.ini (gitignored) alongside the built exe, since the exe
+# looks for config.ini in its own directory by default.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/config.ini")
+    add_custom_command(TARGET proton-port-sync POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/config.ini"
+            "$<TARGET_FILE_DIR:proton-port-sync>/config.ini"
+        COMMENT "Copying config.ini next to the executable")
+endif()
+
 if(MSVC)
     target_compile_options(proton-port-sync PRIVATE /W4 /permissive- /utf-8)
     set_property(TARGET proton-port-sync PROPERTY
