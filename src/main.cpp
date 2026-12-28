@@ -285,6 +285,11 @@ TickOutcome runTick(const Options& opt, QBittorrentClient& qbit, Logger& log) {
     // 1. Ask the VPN gateway which port this session should use. Both UDP and
     //    TCP mappings are requested: ProtonVPN expects both to be present, and
     //    sending them refreshes the short NAT-PMP lease.
+    //
+    //    The internal port must be a constant (0): Proton keys the mapping on
+    //    it, so passing qBittorrent's current listen port here would hand back
+    //    a different external port on every request and the port would churn
+    //    forever.
     const std::string& gw = opt.gateway;
     uint16_t currentPort = 0;
     std::string qbitErr;
@@ -292,7 +297,7 @@ TickOutcome runTick(const Options& opt, QBittorrentClient& qbit, Logger& log) {
         log.clearWarn("qbit");
     }
 
-    const NatPmpResult udp = natpmpRequestMapping(gw, currentPort, kNatPmpProtoUdp, 60, 2000);
+    const NatPmpResult udp = natpmpRequestMapping(gw, 0, kNatPmpProtoUdp, 60, 2000);
     if (!udp.ok) {
         out.status = TickStatus::VpnUnavailable;
         out.error = udp.error;
@@ -301,7 +306,7 @@ TickOutcome runTick(const Options& opt, QBittorrentClient& qbit, Logger& log) {
     }
     log.clearWarn("vpn");
 
-    const NatPmpResult tcp = natpmpRequestMapping(gw, currentPort, kNatPmpProtoTcp, 60, 2000);
+    const NatPmpResult tcp = natpmpRequestMapping(gw, 0, kNatPmpProtoTcp, 60, 2000);
     const uint16_t vpnPort = (udp.externalPort != 0) ? udp.externalPort : tcp.externalPort;
     if (vpnPort == 0) {
         out.status = TickStatus::VpnUnavailable;
