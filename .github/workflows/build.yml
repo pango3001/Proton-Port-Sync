@@ -16,19 +16,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Configure
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --config Release
+        run: cmake --build build
 
       - name: Stage files
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          Copy-Item build\Release\proton-port-sync.exe dist\
-          Copy-Item build\Release\run_hidden.vbs      dist\
-          Copy-Item config.example.ini                dist\config.ini
+          Copy-Item build\proton-port-sync.exe dist\
+          Copy-Item run_hidden.vbs            dist\
+          Copy-Item config.example.ini        dist\config.ini
 
       - uses: actions/upload-artifact@v4
         with:
