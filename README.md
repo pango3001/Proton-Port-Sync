@@ -22,7 +22,10 @@ pushes it into qBittorrent through the WebUI API whenever it differs.
 Each tick:
 
 1. Send a NAT-PMP mapping request (UDP and TCP) to the gateway; the reply
-   carries the mapped external port and the lease length.
+   carries the mapped external port and the lease length. The request uses
+   internal port `0` on purpose: ProtonVPN keys the mapping on the internal
+   port, so passing qBittorrent's current listen port there makes the gateway
+   hand out a fresh external port on every request.
 2. Read qBittorrent's current `listen_port` via `GET /api/v2/app/preferences`.
 3. If they differ, `POST /api/v2/app/setPreferences` with
    `json={"listen_port":<port>}`.
@@ -98,11 +101,12 @@ schtasks /create /tn "ProtonPortSync" /sc onlogon /rl limited ^
 proton-port-sync.exe --once
 ```
 
-Does one tick and exits. Schedule it every minute:
+Does one tick and exits. Schedule it every minute (via `run_hidden.vbs` so no
+console window flashes):
 
 ```bat
 schtasks /create /tn "ProtonPortSync" /sc minute /mo 1 /rl limited ^
-  /tr "\"C:\Program Files\proton-port-sync\proton-port-sync.exe\" --once"
+  /tr "wscript.exe //B //Nologo C:\dev\Proton-Port-Sync\build\Release\run_hidden.vbs --once"
 ```
 
 Trade-off: up to ~60 s of stale port after a reconnect instead of ~45 s, in

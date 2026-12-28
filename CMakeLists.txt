@@ -36,6 +36,13 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/config.ini")
         COMMENT "Copying config.ini next to the executable")
 endif()
 
+# Hidden-window launcher for the scheduled task.
+add_custom_command(TARGET proton-port-sync POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/run_hidden.vbs"
+        "$<TARGET_FILE_DIR:proton-port-sync>/run_hidden.vbs"
+    COMMENT "Copying run_hidden.vbs next to the executable")
+
 if(MSVC)
     target_compile_options(proton-port-sync PRIVATE /W4 /permissive- /utf-8)
     set_property(TARGET proton-port-sync PROPERTY
