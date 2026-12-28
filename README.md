@@ -1,5 +1,9 @@
 # proton-port-sync
 
+[![build](https://github.com/pango3001/Proton-Port-Sync/actions/workflows/build.yml/badge.svg)](https://github.com/pango3001/Proton-Port-Sync/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/pango3001/Proton-Port-Sync)](https://github.com/pango3001/Proton-Port-Sync/releases/latest)
+[![license](https://img.shields.io/github/license/pango3001/Proton-Port-Sync)](LICENSE)
+
 Keeps qBittorrent's listen port in sync with the port ProtonVPN hands out through
 NAT-PMP port forwarding.
 
@@ -45,6 +49,14 @@ are retried on the next tick and logged once, not once per poll.
 - qBittorrent with the **WebUI enabled** and bound to the ProtonVPN interface
 - Build only: CMake 3.16+ and MSVC (VS 2022). The resulting exe is statically
   linked (`/MT`) and has no runtime dependencies.
+
+## Download
+
+Grab `proton-port-sync.exe`, `run_hidden.vbs` and `config.ini` from the
+[latest release](https://github.com/pango3001/Proton-Port-Sync/releases/latest),
+put them in one folder, fill in `config.ini`, and schedule it as described under
+[Running it](#running-it). The release `config.ini` is a copy of
+`config.example.ini` with empty credentials.
 
 ## Build
 
@@ -173,3 +185,7 @@ proton-port-sync.exe --once --dry-run --verbose
   NAT-PMP request and talks to the local WebUI.
 - `10.2.0.1` is the WireGuard gateway. OpenVPN tunnels use a different gateway
   address — override with `--gateway` / `gateway=`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
